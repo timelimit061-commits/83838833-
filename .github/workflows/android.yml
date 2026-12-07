@@ -1,0 +1,44 @@
+name: Build LocalTune APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'LocalTune/**'
+      - 'LocalTune-source.zip'
+      - 'source.b64'
+      - '.github/workflows/android.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - uses: android-actions/setup-android@v3
+      - name: Prepare source
+        shell: bash
+        run: |
+          if [ -f source.b64 ]; then
+            base64 --decode source.b64 > LocalTune-source.zip
+          fi
+          if [ -f LocalTune-source.zip ]; then
+            unzip -q -o LocalTune-source.zip
+          fi
+          test -f LocalTune/settings.gradle.kts
+      - name: Install Android SDK
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Build APK
+        run: gradle -p LocalTune :app:assembleDebug --stacktrace
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LocalTune-APK
+          path: LocalTune/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
