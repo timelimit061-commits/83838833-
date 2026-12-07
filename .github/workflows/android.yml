@@ -33,9 +33,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - uses: android-actions/setup-android@v3
       - name: Install Android SDK
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+        shell: bash
+        run: |
+          sdkmanager --install 'platforms;android-36' 'build-tools;36.0.0'
       - name: Build APK
         run: gradle -p LocalTune :app:assembleDebug --stacktrace
       - name: Upload APK
