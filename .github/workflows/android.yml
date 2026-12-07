@@ -18,6 +18,14 @@ jobs:
           echo '93b548ad0f2fcbc13f30ad126fb2ebcc6a5cca5616601a4cc8b0b8994bcb5dbd  LocalTune-source.tar.xz' | sha256sum -c -
           tar -xJf LocalTune-source.tar.xz
           test -f LocalTune/settings.gradle.kts
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('LocalTune/app/src/main/java/com/davekra0/localtune/MainActivity.kt')
+          s = p.read_text()
+          old = 'val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)'
+          assert s.count(old) == 1
+          p.write_text(s.replace(old, old + '\n                    val pathCol = if (Build.VERSION.SDK_INT >= 29) cursor.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH) else -1'))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
