@@ -4,8 +4,7 @@ on:
   push:
     paths:
       - 'LocalTune/**'
-      - 'LocalTune-source.zip'
-      - 'source.b64'
+      - 'LocalTune-source.tar.xz'
       - '.github/workflows/android.yml'
 permissions:
   contents: read
@@ -14,6 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Verify and extract original project
+        run: |
+          echo '93b548ad0f2fcbc13f30ad126fb2ebcc6a5cca5616601a4cc8b0b8994bcb5dbd  LocalTune-source.tar.xz' | sha256sum -c -
+          tar -xJf LocalTune-source.tar.xz
+          test -f LocalTune/settings.gradle.kts
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,16 +26,6 @@ jobs:
         with:
           gradle-version: '8.13'
       - uses: android-actions/setup-android@v3
-      - name: Prepare source
-        shell: bash
-        run: |
-          if [ -f source.b64 ]; then
-            base64 --decode source.b64 > LocalTune-source.zip
-          fi
-          if [ -f LocalTune-source.zip ]; then
-            unzip -q -o LocalTune-source.zip
-          fi
-          test -f LocalTune/settings.gradle.kts
       - name: Install Android SDK
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - name: Build APK
